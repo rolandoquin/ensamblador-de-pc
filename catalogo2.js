@@ -125,7 +125,7 @@
   ];
   // pone una colección en el armado y devuelve los adornos que le faltan
   PC.ponEdic = (S, E) => {
-    const pc = !!E.S.gab; for (const [k, v] of Object.entries(E.S)) { if (k === 'fan') S.fan = { m: v.m, sup: 0, fre: 0, lat: 0, inf: 0, tra: 0 }; else S[k] = v && typeof v === 'object' ? JSON.parse(JSON.stringify(v)) : v; if (PC.TIN.includes(k)) delete S.tinte[k]; if (k === 'mon') { S.monx = []; for (const q of ['mon:0', 'mon:1', 'mon:2']) delete S.mov[q]; } }
+    const pc = !!E.S.gab, cu = ['ciudad', 'nave', 'gamer', 'nordico', 'nordico', 'estudio', 'gamer', 'estudio', 'cabana', 'japones', 'ciudad', 'estudio'][PC.EDIC.indexOf(E)]; if (cu && PC.CUPREF) { S.cuarto = cu; S.muro = PC.CUPREF[cu].muro; S.suelo = PC.CUPREF[cu].suelo; if (cu === 'cabana' || cu === 'japones') S.pared = PC.CUPREF[cu].pared; } for (const [k, v] of Object.entries(E.S)) { if (k === 'fan') S.fan = { m: v.m, sup: 0, fre: 0, lat: 0, inf: 0, tra: 0 }; else S[k] = v && typeof v === 'object' ? JSON.parse(JSON.stringify(v)) : v; if (PC.TIN.includes(k)) delete S.tinte[k]; if (k === 'mon') { S.monx = []; for (const q of ['mon:0', 'mon:1', 'mon:2']) delete S.mov[q]; } }
     if (pc) { S.nombre = E.n; S.radPos = 'auto'; S.sata = []; Object.assign(S.fan, PC.ventMax(S)); } for (const [k, v] of Object.entries(E.T || {})) S.tinte[k] = { ...v }; return (E.deco || []).filter(i => !S.deco.some(d => d.m === i));
   };
   for (const e of C) if (e.bios?.includes('B650') && !e.bios.includes('B850') && /98[05]0|99[05]0X3D/.test(e.modelo) && e.an) e.bios.push('B850');

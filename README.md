@@ -2,7 +2,11 @@
 
 Armá tu PC en 3D, pieza por pieza, y usala en el escritorio.
 
-- Más de 700 productos: gabinetes, placas, procesadores, placas de video, refrigeración, monitores, teclados, mouse, consolas y adornos.
+- Más de 1100 productos: gabinetes, placas, procesadores, placas de video, refrigeración, monitores, teclados, mouse, consolas y adornos.
+- Refrigeración líquida a medida, con caños rígidos, depósito y bloque para la placa de video.
+- Once cuartos completos con muebles, ventana y vista: loft, cabaña con chimenea, biblioteca, estudio, piso alto y más. De día, al atardecer o de noche.
+- Nueve formas de escritorio y muchas tapas de madera, piedra y resina.
+- Modo realista: calcula la luz rayo por rayo cuando la vista queda quieta, y saca fotos así.
 - Ediciones especiales de 2026 y colecciones que se ponen de un toque.
 - Avisa qué no es compatible, calcula el consumo y enseña a armarla paso a paso.
 - Se puede pintar cada pieza y elegir la calidad gráfica según el equipo.

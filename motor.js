@@ -87,8 +87,14 @@
       if (this.directo) { R.setRenderTarget(final); R.render(this.s, c); return; }
       R.setRenderTarget(this.A); R.render(this.s, c); const f = this.mFin.uniforms;
       if (G.ao) { const a = this.mAO.uniforms; a.d.value = this.A.depthTexture; a.pi.value.copy(c.projectionMatrixInverse); a.p.value.copy(c.projectionMatrix); a.px.value.set(1 / this.O1.width, 1 / this.O1.height); a.tam.value.set(this.A.width, this.A.height); this.quad(this.mAO, this.O1); const b = this.mBor.uniforms; b.t.value = this.O1.texture; b.e.value.set(1 / this.O1.width, 0); this.quad(this.mBor, this.O2); b.t.value = this.O2.texture; b.e.value.set(0, 1 / this.O1.height); this.quad(this.mBor, this.O1); f.o.value = this.O1.texture; }
-      if (G.bri) { const B = this.B, S = this.Bs, m = this.mCla.uniforms; m.t.value = this.A.texture; m.px.value.set(1 / this.w, 1 / this.h); this.quad(this.mCla, B[0]); for (let i = 1; i < B.length; i++) { const u = this.mBaj.uniforms; u.t.value = B[i - 1].texture; u.px.value.set(1 / B[i - 1].width, 1 / B[i - 1].height); this.quad(this.mBaj, B[i]); } let q = B[B.length - 1]; for (let i = S.length - 1; i >= 0; i--) { const u = this.mSub.uniforms; u.t.value = q.texture; u.b.value = B[i].texture; u.px.value.set(1 / q.width, 1 / q.height); u.k.value = i ? .62 : .5; this.quad(this.mSub, S[i]); q = S[i]; } f.b.value = q.texture; f.kb.value = this.fuerza; }
-      f.c.value = this.A.texture; f.ex.value = R.toneMappingExposure; f.ni.value = G.nit * .16; f.px.value.set(1 / this.w, 1 / this.h); this.quad(this.mFin, final); R.setRenderTarget(null);
+      f.ko.value = .72; this.acaba(this.A.texture, final);
+    }
+    // brillo de las luces y paso final sobre una imagen ya hecha
+    // um y kb: desde qué claridad hay resplandor y cuánto (la luz realista de día tiene zonas muy claras y grandes)
+    acaba(img, final = null, um = .92, kb = this.fuerza) {
+      const R = this.R, G = this.G, f = this.mFin.uniforms;
+      if (G.bri) { const B = this.B, S = this.Bs, m = this.mCla.uniforms; m.t.value = img; m.um.value = um; m.px.value.set(1 / this.w, 1 / this.h); this.quad(this.mCla, B[0]); for (let i = 1; i < B.length; i++) { const u = this.mBaj.uniforms; u.t.value = B[i - 1].texture; u.px.value.set(1 / B[i - 1].width, 1 / B[i - 1].height); this.quad(this.mBaj, B[i]); } let q = B[B.length - 1]; for (let i = S.length - 1; i >= 0; i--) { const u = this.mSub.uniforms; u.t.value = q.texture; u.b.value = B[i].texture; u.px.value.set(1 / q.width, 1 / q.height); u.k.value = i ? .62 : .5; this.quad(this.mSub, S[i]); q = S[i]; } f.b.value = q.texture; f.kb.value = kb; }
+      f.c.value = img; f.ex.value = R.toneMappingExposure; f.ni.value = G.nit * .16; f.px.value.set(1 / this.w, 1 / this.h); this.quad(this.mFin, final); R.setRenderTarget(null);
     }
     // foto con muchas pasadas: cada una corre la imagen menos de un píxel y mueve apenas la luz, y se promedian
     async pasadas(n, antes) {

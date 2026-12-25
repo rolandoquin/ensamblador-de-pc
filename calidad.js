@@ -30,7 +30,7 @@
     // aplica las opciones. modo es el nombre del nivel, 'propia' o 'auto'
     ajusta(G, modo = this.modoC) {
       const R = this.R, a = this.G; this.G = G = { ...G }; this.modoC = modo; this.lz[1].visible = this.lz[3].visible = G.luz > 0;
-      const sz = [0, 1024, 2048, 4096][G.som], s = this.sol.shadow; this.sol.castShadow = !!sz; if (sz && (s.mapSize.x !== sz || !a)) { s.mapSize.set(sz, sz); s.map?.dispose(); s.map = null; s.mapPass?.dispose(); s.mapPass = null; s.radius = [0, 4, 6, 9][G.som]; s.blurSamples = [0, 8, 14, 22][G.som]; }
+      const sz = [0, 512, 1024, 1536][G.som], s = this.sol.shadow; this.sol.castShadow = !!sz; if (sz && (s.mapSize.x !== sz || !a)) { s.mapSize.set(sz, sz); s.map?.dispose(); s.map = null; s.mapPass?.dispose(); s.mapPass = null; s.radius = [0, 5, 9, 13][G.som]; s.blurSamples = [0, 9, 16, 25][G.som]; }
       for (const l of [this.lamp, this.lz[0]]) l.castShadow = G.luz > 1 && G.som > 0;
       this.motor.ajusta({ aa: G.aa, bri: G.bri, ao: G.ao, ref: G.ref, nit: G.nit }); this.pr0 = Math.min(4, G.res / 100 * dpr()); this.nq = [0, 0]; this.techo = [0, 0]; this.quAnt = undefined; this.aplica(1); R.shadowMap.needsUpdate = true;
       if (PC.detalle !== G.det) { const era = PC.detalle; PC.detalle = G.det; PC.chico = G.det === 0; if (this.listo && era !== undefined) this.rehace(); } if (this.S) this.ambiente(this.S); this.sucio = 6;
@@ -38,7 +38,7 @@
     // vuelve a armar todos los modelos con el detalle nuevo
     rehace() { const S = this.S; if (!S) return; PC.olvida?.(); for (const k of [...this.P.keys()]) this.quita(k); this.K = {}; this.listo = false; this.sinVista = 1; try { this.arma2(S); } finally { this.sinVista = 0; this.listo = true; } },
     get nv() { return this.nq?.[this.qu ? 1 : 0] || 0; },
-    aplica(qu) { this.qu = qu; const pr = Math.max(.3, this.pr0 * FACT[this.nv]); if (Math.abs(this.R.getPixelRatio() - pr) > .001) { this.R.setPixelRatio(pr); this.mide(); } this.sucio = Math.max(this.sucio, 3); },
+    aplica(qu) { this.qu = qu; const s = this.sucio, pr = Math.max(.3, this.pr0 * FACT[this.nv]); if (Math.abs(this.R.getPixelRatio() - pr) > .001) { this.R.setPixelRatio(pr); this.mide(); } this.sucio = Math.max(s, 1); }, // con 1 alcanza: así cambiar la definición no cuenta como movimiento
     nivel(n) { this.nq[this.qu ? 1 : 0] = n; if (this.qu && this.nq[0] < n) this.nq[0] = n; this.tNivel = performance.now(); this.aplica(this.qu); },
     // cada cuánto se dibuja cuando solo se mueven las luces y los ventiladores
     get pasoQ() { const f = this.G?.fps; return f === 30 ? 33.3 : this.fino || !f ? 16.7 : 33.3; },

@@ -2,9 +2,6 @@
 {
   const PC = window.PC, T = window.THREE, PI = Math.PI, sen = Math.sin, cos = Math.cos, { N, M, L: LZ, rec, circ, V, F, Lote } = PC;
 
-  // ---- mesa
-  PC.mesa = (w, d, tipo) => { const L = new Lote(), G = new T.Group(), liso = /^#/.test(tipo), pul = ['vidrio', 'marmol', 'carbono'].includes(tipo) || liso, q = { vidrio: { color: '#08090b', roughness: .07 }, marmol: { map: PC.tex.marmol, roughness: .16 }, carbono: { map: PC.tex.carbono, roughness: .3 } }[tipo] || (liso ? { color: tipo, roughness: .3 } : { map: () => PC.tex.madera(tipo), roughness: tipo === 'negro' ? .55 : .5 }), m = PC.conEspejo(PC.enganchar(new T.MeshPhysicalMaterial({ ...q, ...(q.map ? { map: q.map() } : {}), clearcoat: pul ? .8 : .12, clearcoatRoughness: pul ? .08 : .5 })), { vidrio: 2.6, marmol: 1.5, carbono: 1.5, negro: 1.15 }[tipo] || (liso ? 1.3 : .8), { vidrio: -1.4, marmol: -.6, carbono: -.2, negro: .3 }[tipo] ?? (liso ? 0 : .9)); m.userData = { tile: { carbono: 26, marmol: 900 }[tipo] || 620 }; L.pon(m, new T.RoundedBoxGeometry(w, 28, d, 3, 5), 0, -14, 0); const k = M('#1c1d1f', .5, .3); for (const s of [-1, 1]) { L.caja(k, 60, 30, d - 90, s * (w / 2 - 110), -43, 0, 2); L.caja(k, 60, 660, 60, s * (w / 2 - 110), -388, 0, 3); L.caja(k, 70, 26, d - 60, s * (w / 2 - 110), -731, 0, 6); } L.caja(k, w - 280, 40, 26, 0, -50, -d / 2 + 90, 2); G.add(L.grupo()); return G; };
-
   // ---- dibujo de la pantalla: usa los colores de las luces y los datos del armado
   PC.pantalla = (cv, o) => {
     const w = cv.width, h = cv.height, x = cv.getContext('2d'), A = o.c1, B = o.c2, g = x.createLinearGradient(0, 0, w, h), liso = o.fondo && o.fondo !== 'ondas'; g.addColorStop(0, '#0a0e18'); g.addColorStop(1, '#0d1222'); x.fillStyle = g; x.fillRect(0, 0, w, h);

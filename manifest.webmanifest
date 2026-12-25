@@ -1,0 +1,34 @@
+{
+ "name": "Ensamblador de PC",
+ "short_name": "Ensamblador",
+ "description": "Armá tu PC en 3D, pieza por pieza, y usala en el escritorio.",
+ "lang": "es",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "any",
+ "background_color": "#20242a",
+ "theme_color": "#20242a",
+ "categories": [
+  "entertainment",
+  "utilities"
+ ],
+ "icons": [
+  {
+   "src": "icono192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icono512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "mascara512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

@@ -24,10 +24,10 @@ BrandingText " "
 !insertmacro MUI_UNPAGE_CONFIRM
 !insertmacro MUI_UNPAGE_INSTFILES
 !insertmacro MUI_LANGUAGE "SpanishInternational"
-VIProductVersion "1.1.0.0"
+VIProductVersion "1.2.0.0"
 VIAddVersionKey /LANG=0 "ProductName" "${NOM}"
 VIAddVersionKey /LANG=0 "FileDescription" "Instalador de ${NOM}"
-VIAddVersionKey /LANG=0 "FileVersion" "1.1.0"
+VIAddVersionKey /LANG=0 "FileVersion" "1.2.0"
 VIAddVersionKey /LANG=0 "LegalCopyright" ""
 Section
   SetOutPath "$INSTDIR"
@@ -38,7 +38,7 @@ Section
   CreateShortCut "$SMPROGRAMS\${NOM}.lnk" "$INSTDIR\Ensamblador de PC.exe"
   WriteRegStr HKCU "${CLAVE}" "DisplayName" "${NOM}"
   WriteRegStr HKCU "${CLAVE}" "DisplayIcon" "$INSTDIR\Ensamblador de PC.exe"
-  WriteRegStr HKCU "${CLAVE}" "DisplayVersion" "1.1.0"
+  WriteRegStr HKCU "${CLAVE}" "DisplayVersion" "1.2.0"
   WriteRegStr HKCU "${CLAVE}" "UninstallString" '"$INSTDIR\Desinstalar.exe"'
   WriteRegDWORD HKCU "${CLAVE}" "NoModify" 1
   WriteRegDWORD HKCU "${CLAVE}" "NoRepair" 1

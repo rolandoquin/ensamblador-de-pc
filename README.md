@@ -2,9 +2,13 @@
 
 Armá tu PC en 3D, pieza por pieza, y usala en el escritorio.
 
-- Más de 1100 productos: gabinetes, placas, procesadores, placas de video, refrigeración, monitores, teclados, mouse, consolas y adornos.
+- Casi 1200 productos: gabinetes, placas, procesadores, placas de video, refrigeración, monitores, teclados, mouse, sillas, consolas y adornos.
+- Se arma con las manos: llevás cada pieza a su lugar, atornillás, enchufás los cables y la encendés. Te toma el tiempo.
+- Cómo rinde: cuadros por segundo estimados en 16 juegos, temperaturas, ruido y el recorrido del aire dibujado en 3D.
+- En tu mesa: con un iPhone o un iPad la ves con la cámara, a tamaño real (archivo USDZ que arma la misma página).
+- Se manda con un link que abre la misma PC en 3D. El armado viaja adentro del link y no pasa por ningún servidor.
 - Refrigeración líquida a medida, con caños rígidos, depósito y bloque para la placa de video.
-- Once cuartos completos con muebles, ventana y vista: loft, cabaña con chimenea, biblioteca, estudio, piso alto y más. De día, al atardecer o de noche.
+- Once cuartos completos con muebles, ventana y vista: loft, cabaña con chimenea, biblioteca, estudio, piso alto y más. De día, al atardecer, de noche o según tu reloj, con lluvia, tormenta o nieve por la ventana.
 - Nueve formas de escritorio y muchas tapas de madera, piedra y resina.
 - Modo realista: calcula la luz rayo por rayo cuando la vista queda quieta, y saca fotos así.
 - Ediciones especiales de 2026 y colecciones que se ponen de un toque.
@@ -18,7 +22,7 @@ Abrí la página y agregala a la pantalla de inicio. En iPhone: Safari, Comparti
 
 ## App para Windows
 
-[**Bajar el instalador**](https://github.com/rolandoquin/ensamblador-de-pc/raw/main/descargas/Instalar-Ensamblador-de-PC.exe) (versión 1.1, 110 MB, para Windows 10 y 11 de 64 bits). Abrilo y se instala sola, sin permisos de administrador. Si ya tenías una versión anterior, conserva tus armados. En esta app el monitor trae además un navegador de verdad: abre YouTube y cualquier otro sitio.
+[**Bajar el instalador**](https://github.com/rolandoquin/ensamblador-de-pc/raw/main/descargas/Instalar-Ensamblador-de-PC.exe) (versión 1.2, 110 MB, para Windows 10 y 11 de 64 bits). Abrilo y se instala sola, sin permisos de administrador. Si ya tenías una versión anterior, conserva tus armados. En esta app el monitor trae además un navegador de verdad: abre YouTube y cualquier otro sitio.
 
 El instalador no tiene firma digital, así que Windows puede mostrar el aviso "Windows protegió su PC". Si lo bajaste de acá, tocá "Más información" y después "Ejecutar de todas formas".
 
@@ -30,6 +34,6 @@ Es una página estática, sin servidor ni pasos de compilación: alcanza con ser
 
 ## Aclaraciones
 
-Los modelos 3D y los dibujos son representaciones propias. Los nombres y las marcas son de sus dueños y se usan solo para identificar los productos; este proyecto no tiene relación con ellos. Las medidas y los consumos salen de fichas públicas de diciembre de 2026, y los que dicen "aproximada" no se pudieron confirmar: revisá la ficha antes de comprar.
+Los modelos 3D y los dibujos son representaciones propias. Los nombres y las marcas son de sus dueños y se usan solo para identificar los productos; este proyecto no tiene relación con ellos. Las medidas y los consumos salen de fichas públicas de diciembre de 2026, y los que dicen "aproximada" no se pudieron confirmar: revisá la ficha antes de comprar. Los cuadros por segundo, las temperaturas y el ruido son estimaciones hechas a partir de promedios publicados de cada placa de video y procesador.
 
 Usa [three.js](https://threejs.org) (MIT) y las tipografías Archivo y Pacifico (OFL). Los textos de esas licencias están en la carpeta `licencias`.

@@ -1,0 +1,30 @@
+// Sonidos hechos en el momento, sin archivos: encastres, tornillos, botón de encendido.
+{
+  const PC = window.PC; let ac = null, sal = null, ru = null, si = true; try { si = localStorage.getItem('pc.son') !== '0'; } catch { /* bloqueado */ }
+  const listo = () => { if (!si) return false; if (!ac) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return false; try { ac = new A(); } catch { return false; } sal = ac.createGain(); sal.gain.value = .5; const co = ac.createDynamicsCompressor(); sal.connect(co); co.connect(ac.destination); const n = ac.sampleRate * 2; ru = ac.createBuffer(1, n, ac.sampleRate); const d = ru.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; } if (ac.state !== 'running') ac.resume()?.catch?.(() => { }); return true; }; // el iPhone la deja en pausa al bloquear la pantalla o atender una llamada
+  // golpe de ruido filtrado: t cuándo, d cuánto dura, f tono, q qué tan fino, v volumen
+  const soplo = (t, d, f, q, v, tipo = 'bandpass', f2) => { const s = ac.createBufferSource(), k = ac.createBiquadFilter(), g = ac.createGain(), t0 = ac.currentTime + t; s.buffer = ru; s.loop = true; k.type = tipo; k.frequency.setValueAtTime(f, t0); if (f2) k.frequency.exponentialRampToValueAtTime(f2, t0 + d); k.Q.value = q; g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(v, t0 + Math.min(.004, d / 4)); g.gain.exponentialRampToValueAtTime(.0008, t0 + d); s.connect(k); k.connect(g); g.connect(sal); s.start(t0, Math.random() * 1.5); s.stop(t0 + d + .02); };
+  const tono = (t, d, f, f2, v, tipo = 'sine') => { const o = ac.createOscillator(), g = ac.createGain(), t0 = ac.currentTime + t; o.type = tipo; o.frequency.setValueAtTime(f, t0); if (f2 !== f) o.frequency.exponentialRampToValueAtTime(f2, t0 + d); g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(v, t0 + .004); g.gain.exponentialRampToValueAtTime(.0008, t0 + d); o.connect(g); g.connect(sal); o.start(t0); o.stop(t0 + d + .02); };
+  const S = {
+    clic: () => { soplo(0, .022, 3400, 3, .9); soplo(.03, .03, 2100, 2, .8); tono(.03, .06, 210, 120, .5); },
+    encaje: () => { tono(0, .16, 130, 62, .9); soplo(0, .05, 700, 1, .7, 'lowpass'); soplo(.045, .03, 2600, 3, .35); },
+    toma: () => soplo(0, .05, 900, .8, .16), toc: () => { tono(0, .09, 160, 110, .3); soplo(0, .03, 500, 1, .2, 'lowpass'); },
+    tornillo: () => { for (let i = 0; i < 9; i++) soplo(i * .048 + i * i * .0012, .012, 2900 + (i & 1) * 500, 6, .34); soplo(0, .5, 1500, 1.2, .05); tono(.52, .05, 190, 150, .25); },
+    traba: () => { soplo(0, .16, 800, 2, .22, 'bandpass', 2400); soplo(.16, .03, 1900, 2, .8); tono(.16, .08, 170, 90, .5); },
+    chispa: () => { for (let i = 0; i < 5; i++) soplo(i * .018 + Math.random() * .01, .01, 5200 + Math.random() * 2000, 5, .4); },
+    boton: () => { soplo(0, .02, 2500, 3, .7); soplo(.09, .02, 1800, 3, .5); },
+    prende: () => { S.boton(); soplo(.12, 2.6, 180, .7, .30, 'lowpass', 950); soplo(1.2, 3.4, 900, .6, .16, 'lowpass', 420); tono(.1, 2.4, 60, 190, .05, 'triangle'); tono(1.15, .16, 988, 988, .12, 'square'); },
+    bien: () => { tono(0, .22, 659, 659, .16, 'triangle'); tono(.09, .32, 880, 880, .16, 'triangle'); },
+    fin: () => { [523, 659, 784, 1047].forEach((f, i) => { tono(i * .11, .5, f, f, .16, 'triangle'); tono(i * .11, .5, f * 2, f * 2, .04); }); }
+  };
+  // ---------- el sonido del cuarto: lluvia en el vidrio y ventiladores de la PC. Arranca apagado y espera un toque, como piden los navegadores
+  let am = false, fo = null, ped = { lluvia: 0, pc: 0 }, got = 0; try { am = localStorage.getItem('pc.amb') === '1'; } catch { /* bloqueado */ }
+  const capa = (f, tipo, q, vel) => { const s = ac.createBufferSource(), k = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = ru; s.loop = true; s.playbackRate.value = vel; k.type = tipo; k.frequency.value = f; k.Q.value = q; g.gain.value = 0; s.connect(k); k.connect(g); g.connect(sal); s.start(0, Math.random() * 1.5); return { k, g }; };
+  const nivel = () => { if (!am || document.hidden) { if (fo) for (const q of Object.values(fo)) q.g.gain.setTargetAtTime(0, ac.currentTime, .25); clearInterval(got); got = 0; return; } const era = si; si = true; const ok = listo(); si = era; if (!ok) return; fo ||= { ll1: capa(5200, 'highpass', .5, .93), ll2: capa(620, 'lowpass', .4, .71), v1: capa(300, 'lowpass', .6, .83), v2: capa(900, 'bandpass', .5, 1.12) }; const t = ac.currentTime, l = ped.lluvia, v = ped.pc ? Math.min(1, Math.max(.12, (ped.pc - 24) / 20)) : 0; fo.ll1.g.gain.setTargetAtTime(l * .085, t, .5); fo.ll2.g.gain.setTargetAtTime(l * .22, t, .5); fo.v1.k.frequency.setTargetAtTime(220 + v * 380, t, .6); fo.v1.g.gain.setTargetAtTime(v * .26, t, .8); fo.v2.g.gain.setTargetAtTime(v * v * .05, t, .8); if (l && !got) got = setInterval(() => { if (ac.state === 'running' && Math.random() < .75) soplo(0, .02 + Math.random() * .02, 1500 + Math.random() * 3200, 6, .05 + Math.random() * .12); }, 210); else if (!l && got) { clearInterval(got); got = 0; } };
+  PC.fondoSon = o => { if (o) ped = { ...ped, ...o }; if (am) nivel(); };
+  PC.sonAmb = v => { if (v === undefined) return am; am = !!v; try { localStorage.setItem('pc.amb', am ? '1' : '0'); } catch { /* bloqueado */ } nivel(); return am; };
+  PC.trueno = t => { if (am && ac && ac.state === 'running') setTimeout(() => { if (!am || document.hidden) return; const g = 1.6 + Math.random() * 1.8; soplo(0, .35, 420, .5, .30, 'lowpass', 120); soplo(.08, g, 150, .6, .75, 'lowpass', 55); soplo(.5, g * 1.2, 95, .7, .5, 'lowpass', 48); }, t); };
+  document.addEventListener('visibilitychange', () => { if (am) nivel(); }); document.addEventListener('pointerdown', () => { if (am && (!ac || ac.state !== 'running')) nivel(); }, { capture: true, passive: true });
+  PC.son = (n, t = 0) => { if (!listo() || !S[n]) return; if (t) setTimeout(() => { if (si) S[n](); }, t); else S[n](); };
+  PC.sonido = v => { if (v === undefined) return si; si = !!v; try { localStorage.setItem('pc.son', si ? '1' : '0'); } catch { /* bloqueado */ } if (si) PC.son('bien'); return si; };
+}

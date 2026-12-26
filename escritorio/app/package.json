@@ -1,0 +1,1 @@
+{ "name": "ensamblador-de-pc", "productName": "Ensamblador de PC", "version": "1.1.0", "description": "Ensamblador de PC en 3D con navegador en el monitor", "main": "main.js", "author": "Ensamblador de PC", "license": "UNLICENSED", "private": true }

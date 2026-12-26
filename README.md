@@ -16,9 +16,17 @@ Armá tu PC en 3D, pieza por pieza, y usala en el escritorio.
 
 Abrí la página y agregala a la pantalla de inicio. En iPhone: Safari, Compartir, "Agregar a inicio". En Android: Chrome, menú de tres puntos, "Agregar a la pantalla principal". Después abre también sin internet.
 
+## App para Windows
+
+[**Bajar el instalador**](https://github.com/rolandoquin/ensamblador-de-pc/raw/main/descargas/Instalar-Ensamblador-de-PC.exe) (versión 1.1, 110 MB, para Windows 10 y 11 de 64 bits). Abrilo y se instala sola, sin permisos de administrador. Si ya tenías una versión anterior, conserva tus armados. En esta app el monitor trae además un navegador de verdad: abre YouTube y cualquier otro sitio.
+
+El instalador no tiene firma digital, así que Windows puede mostrar el aviso "Windows protegió su PC". Si lo bajaste de acá, tocá "Más información" y después "Ejecutar de todas formas".
+
+Para armarlo vos: la carpeta `escritorio` tiene todo lo necesario y `escritorio/arma.sh` hace el trabajo desde Linux.
+
 ## Cómo está hecha
 
-Es una página estática, sin servidor ni pasos de compilación: alcanza con servir esta carpeta. Los armados y las fotos propias quedan guardados en el navegador de cada persona y no se suben a ningún lado.
+Es una página estática, sin servidor ni pasos de compilación: alcanza con servir esta carpeta. La app de Windows es la misma página adentro de [Electron](https://www.electronjs.org). Los armados y las fotos propias quedan guardados en el navegador de cada persona y no se suben a ningún lado.
 
 ## Aclaraciones
 

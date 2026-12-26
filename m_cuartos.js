@@ -117,6 +117,11 @@
     vistaDe(S) { return S.vista && S.vista !== 'auto' ? S.vista : this.def.vista || 'ciudad'; }
     // prende o apaga las lámparas. lt: 0 nada, 1 veladores, 2 todo
     enciende(S, h, lt) { this.foco.emissiveIntensity = lt === 2 ? h === 0 ? 1.6 : 2.2 : 0; this.vel.emissiveIntensity = lt ? h === 0 ? 1 : 1.5 : 0; this.fuego.emissiveIntensity = 2; if (this.papel) { this.papel.emissive.set(['#fff6e8', '#ffcf96', '#ffd9a0'][h]); this.papel.emissiveIntensity = [.62, .5, lt ? .30 : .04][h]; } }
+    // cuánto da cada clase de luz a esta hora: ventana, sol, focos, veladores, fuego, papel y el relleno del techo
+    pesos(S, h, lt) {
+      const lin = c => { const q = new T.Color(c); return [q.r, q.g, q.b]; }, por = (a, k) => a.map(v => v * k), cl = PC.clima?.(S) || '', K = cl ? PC.CLIMAK[cl] : null, m = PC.vista(this.vistaDe(S), h, cl).med, l = m[0] * .3 + m[1] * .59 + m[2] * .11 || 1, tn = (cl && h < 2 ? [[.95, 1, 1.07], [1, .84, .72]] : [[.98, 1, 1.03], [1, .72, .46], [.6, .75, 1]])[h], vi = m.map((v, i) => v / l * [.10, .5, .5][h] + [.90, .5, .5][h] * tn[i]), z = [0, 0, 0];
+      return { V: por(vi, [30, 20, 2.4][h] * (K ? K.luz[h] : 1)), S: por([[44, 41.5, 37.5], [40, 22, 10], [.5, .62, .9]][h], K ? K.sol[h] : 1), F: lt === 2 ? por(lin(this.def.cFoco || '#fff0d8'), [20, 40, 60][h]) : z, L: lt ? por(lin(this.def.cVel || '#ffc98a'), [40, 120, 260][h]) : z, C: por([1, .42, .12], [9, 14, 20][h]), K: por([[1, .96, .88], [1, .74, .46], [1, .80, .52]][h], [6, 4.5, lt ? 2 : .2][h]), R: h === 2 ? por([.78, .87, 1], [.35, .95, .5][lt]) : por(h ? [1, .84, .72] : [1, 1, 1], 2) };
+    }
     // todas las luces de verdad del cuarto, en medidas de la escena; c es el color ya con su fuerza
     luzCuarto(S, h, lt) {
       const lin = c => { const q = new T.Color(c); return [q.r, q.g, q.b]; }, o = [], cl = PC.clima?.(S) || '', ck = cl ? PC.CLIMAK[cl].luz[h] : 1, m = PC.vista(this.vistaDe(S), h, cl).med, l = m[0] * .3 + m[1] * .59 + m[2] * .11 || 1, vi = m.map((v, i) => v / l * [.10, .5, .5][h] + [.90, .5, .5][h] * (cl && h < 2 ? [[.95, 1, 1.07], [1, .84, .72]] : [[.98, 1, 1.03], [1, .72, .46], [.6, .75, 1]])[h][i]), f = lin(this.def.cFoco || '#fff0d8'), ve = lin(this.def.cVel || '#ffc98a');

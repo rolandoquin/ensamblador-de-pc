@@ -5,8 +5,8 @@
 
   // qué trae cada nivel. aa: bordes, som: sombras, luz: luces, bri: brillo, ao: sombra de contacto, ref: reflejo en la mesa, nit: nitidez, det: detalle, fps: tope (0 = sin tope), din: baja sola la definición
   const BASE = {
-    baja: { aa: 0, som: 1, luz: 0, bri: 0, ao: 0, ref: 0, nit: 0, det: 0, fps: 60, din: 1 }, media: { aa: 4, som: 1, luz: 0, bri: 1, ao: 0, ref: 0, nit: 1, det: 1, fps: 60, din: 1 },
-    alta: { aa: 4, som: 2, luz: 1, bri: 1, ao: 1, ref: 0, nit: 0, det: 1, fps: 60, din: 1 }, ultra: { aa: 4, som: 3, luz: 2, bri: 2, ao: 2, ref: 1, nit: 0, det: 2, fps: 0, din: 0 }
+    baja: { aa: 0, som: 1, luz: 0, gi: 1, bri: 0, ao: 0, ref: 0, nit: 0, det: 0, fps: 60, din: 1 }, media: { aa: 4, som: 1, luz: 0, gi: 1, bri: 1, ao: 0, ref: 0, nit: 1, det: 1, fps: 60, din: 1 },
+    alta: { aa: 4, som: 2, luz: 1, gi: 1, bri: 1, ao: 1, ref: 0, nit: 0, det: 1, fps: 60, din: 1 }, ultra: { aa: 4, som: 3, luz: 2, gi: 1, bri: 2, ao: 2, ref: 1, nit: 0, det: 2, fps: 0, din: 0 }
   }, PR = { baja: [.8, 1], media: [1, 1.5], alta: [1.5, 2], ultra: [2, 3] }; // definición de cada nivel en pantallas comunes y en las finas
   PC.NIVEL = { baja: 'Baja', media: 'Media', alta: 'Alta', ultra: 'Ultra' };
   PC.calidadDe = n => { const d = dpr(), q = PR[n] || PR.media, p = d < 1.5 ? q[0] : Math.min(q[1], n === 'ultra' ? Math.max(2, d) : d); return { ...(BASE[n] || BASE.media), res: Math.max(25, Math.min(200, Math.round(p / d * 20) * 5)) }; };
@@ -16,6 +16,7 @@
     ['aa', 'Bordes suaves', [[0, 'No'], [2, '2x'], [4, '4x'], [8, '8x']]],
     ['som', 'Sombras', [[0, 'No'], [1, 'Medias'], [2, 'Altas'], [3, 'Ultra']]],
     ['luz', 'Luces', [[0, 'Pocas'], [1, 'Todas'], [2, 'Con sombra propia']]],
+    ['gi', 'Luz que rebota', [[0, 'No'], [1, 'Sí']], 'El sol entra por la ventana y las luces de colores tiñen todo el cuarto.'],
     ['bri', 'Brillo de las luces', [[0, 'No'], [1, 'Normal'], [2, 'Amplio']]],
     ['ao', 'Sombra de contacto', [[0, 'No'], [1, 'Normal'], [2, 'Alta']], 'Oscurece los rincones y donde una cosa apoya sobre otra.'],
     ['ref', 'Reflejo en la mesa', [[0, 'No'], [1, 'Sí'], [2, 'Definido']]],
@@ -29,7 +30,7 @@
   Object.defineProperties(E, Object.getOwnPropertyDescriptors({
     // aplica las opciones. modo es el nombre del nivel, 'propia' o 'auto'
     ajusta(G, modo = this.modoC) {
-      const R = this.R, a = this.G; this.G = G = { ...G }; this.modoC = modo; this.lz[1].visible = this.lz[3].visible = G.luz > 0;
+      const R = this.R, a = this.G; this.G = G = { ...G }; this.sinGI = !G.gi; this.modoC = modo; this.lz[1].visible = this.lz[3].visible = G.luz > 0;
       const sz = [0, 512, 1024, 1536][G.som], s = this.sol.shadow; this.sol.castShadow = !!sz; if (sz && (s.mapSize.x !== sz || !a)) { s.mapSize.set(sz, sz); s.map?.dispose(); s.map = null; s.mapPass?.dispose(); s.mapPass = null; s.radius = [0, 5, 9, 13][G.som]; s.blurSamples = [0, 9, 16, 25][G.som]; }
       for (const l of [this.lamp, this.lz[0]]) l.castShadow = G.luz > 1 && G.som > 0;
       this.motor.ajusta({ aa: G.aa, bri: G.bri, ao: G.ao, ref: G.ref, nit: G.nit }); this.pr0 = Math.min(4, G.res / 100 * dpr()); this.nq = [0, 0]; this.techo = [0, 0]; this.quAnt = undefined; this.aplica(1); R.shadowMap.needsUpdate = true;

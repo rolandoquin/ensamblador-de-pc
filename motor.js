@@ -83,11 +83,11 @@
     }
     // dibuja la escena completa; final es dónde queda (null = la pantalla)
     dibuja(final = null) {
-      const R = this.R, G = this.G, c = this.cam; if (G.ref) { c.updateMatrixWorld(); this.espejo(); } else ESP.espK.value = 0;
+      const R = this.R, G = this.G, c = this.cam; if (R.shadowMap.needsUpdate) this.antesSombra?.(); if (G.ref) { c.updateMatrixWorld(); this.espejo(); } else ESP.espK.value = 0;
       if (this.directo) { R.setRenderTarget(final); R.render(this.s, c); return; }
       R.setRenderTarget(this.A); R.render(this.s, c); const f = this.mFin.uniforms;
       if (G.ao) { const a = this.mAO.uniforms; a.d.value = this.A.depthTexture; a.pi.value.copy(c.projectionMatrixInverse); a.p.value.copy(c.projectionMatrix); a.px.value.set(1 / this.O1.width, 1 / this.O1.height); a.tam.value.set(this.A.width, this.A.height); this.quad(this.mAO, this.O1); const b = this.mBor.uniforms; b.t.value = this.O1.texture; b.e.value.set(1 / this.O1.width, 0); this.quad(this.mBor, this.O2); b.t.value = this.O2.texture; b.e.value.set(0, 1 / this.O1.height); this.quad(this.mBor, this.O1); f.o.value = this.O1.texture; }
-      f.ko.value = .72; this.acaba(this.A.texture, final);
+      f.ko.value = .72; this.acaba(this.A.texture, final, this.umbral);
     }
     // brillo de las luces y paso final sobre una imagen ya hecha
     // um y kb: desde qué claridad hay resplandor y cuánto (la luz realista de día tiene zonas muy claras y grandes)

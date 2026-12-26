@@ -15,7 +15,7 @@ os.makedirs(WEB)
 for f in sorted(os.listdir(RAIZ)):
     if (f.endswith('.js') and f != 'sw.js') or f == 'icono.png':
         shutil.copy(os.path.join(RAIZ, f), WEB)
-for d in ('fotos', 'fuentes'):
+for d in ('fotos', 'fuentes', 'luz'):
     shutil.copytree(os.path.join(RAIZ, d), os.path.join(WEB, d))
 
 s = open(os.path.join(RAIZ, 'index.html'), encoding='utf8').read()

@@ -17,7 +17,8 @@ Armá tu PC en 3D, pieza por pieza, y usala en el escritorio.
 - Modo realista: calcula la luz rayo por rayo cuando la vista queda quieta, y saca fotos así.
 - Ediciones especiales de 2026 y colecciones que se ponen de un toque.
 - Avisa qué no es compatible, calcula el consumo y enseña a armarla paso a paso.
-- Se puede pintar cada pieza y elegir la calidad gráfica según el equipo.
+- Se puede pintar cada pieza y elegir la calidad gráfica según el equipo. En automático mide la placa de video y ajusta sola la definición y los cuadros por segundo, hasta los que muestre la pantalla (144 o más).
+- Liviana: las maderas, telas y vistas se dibujan en otro núcleo del procesador, y lo que ya no se ve deja la memoria.
 - El monitor funciona: videos de YouTube con su link, videos propios y un juego.
 
 ## Tenerla en el celular
@@ -26,7 +27,7 @@ Abrí la página y agregala a la pantalla de inicio. En iPhone: Safari, Comparti
 
 ## App para Windows
 
-[**Bajar el instalador**](https://github.com/rolandoquin/ensamblador-de-pc/raw/main/descargas/Instalar-Ensamblador-de-PC.exe) (versión 1.3, 111 MB, para Windows 10 y 11 de 64 bits). Abrilo y se instala sola, sin permisos de administrador. Si ya tenías una versión anterior, conserva tus armados. En esta app el monitor trae además un navegador de verdad: abre YouTube y cualquier otro sitio.
+[**Bajar el instalador**](https://github.com/rolandoquin/ensamblador-de-pc/raw/main/descargas/Instalar-Ensamblador-de-PC.exe) (versión 1.4, 111 MB, para Windows 10 y 11 de 64 bits). Abrilo y se instala sola, sin permisos de administrador. Si ya tenías una versión anterior, conserva tus armados. En esta app el monitor trae además un navegador de verdad: abre YouTube y cualquier otro sitio. En las laptops con dos placas de video usa la más potente.
 
 El instalador no tiene firma digital, así que Windows puede mostrar el aviso "Windows protegió su PC". Si lo bajaste de acá, tocá "Más información" y después "Ejecutar de todas formas".
 

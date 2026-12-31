@@ -1,6 +1,6 @@
 // Texturas de casa: maderas con veta y poros, pisos, telas, piedra, cuero y paredes. Cada una trae color, relieve y lo que mide en mm.
 {
-  const PC = window.PC, T = window.THREE, L = PC.tex.lienzo, aT = PC.tex.aTextura, memo = {}, una = (k, f) => memo[k] || (memo[k] = f());
+  const PC = window.PC, T = window.THREE, L = PC.tex.lienzo, aT = PC.tex.aTextura, memo = {}, una = (k, f) => PC.sinMemo ? f() : memo[k] || (memo[k] = f());
   // azar propio, así una textura no cambia según qué se hizo antes
   const dado = s => { let q = (s * 7919 + 17) % 2147483647 || 1; return () => (q = q * 48271 % 2147483647) / 2147483647; };
   // ruido suave que empalma: devuelve una función de (x, y) con período px, py
@@ -38,7 +38,7 @@
     return { col: t, nor: relieve(al, W, H, .9 * px * 1.5, .9 * py * 1.5), w: w0, h: h0, rug: .5 };
   };
 
-  const HOG = PC.tex.casa = {
+  const HOG = {
     // ---- mesas: una pieza ancha hecha de varias tablas encoladas
     mesa: t => una('mesa' + t, () => tablas(t, { n: t === 'bambu' ? 14 : 5, w0: 1500, h0: 800, W: 2048, H: 1024, junta: t === 'bambu' ? .5 : .35, sem: 5, nudos: t === 'pino' ? 5 : t === 'nogal' || t === 'roble' ? 2 : 0, contra: t === 'bambu' ? .5 : 1 })),
     mueble: t => una('mue' + t, () => tablas(t, { n: 2, w0: 1100, h0: 550, sem: 9 })),
@@ -94,8 +94,45 @@
     paneles: () => una('pan', () => ({ ...PC.tex.paneles(), w: 1200, h: 1200, rug: .95 })), damero: () => una('dam', () => ({ col: PC.tex.damero(), nor: null, w: 640, h: 640, rug: .28 })),
     nieve: () => una('nie', () => { const N = 256, az = dado(231), a = suma(N, N, 6, 6, az, 5); return { col: color(N, N, (i, x, y, o) => { const v = 232 + (a[i] - .5) * 30; o[0] = v; o[1] = v * 1.005; o[2] = v * 1.02; }), nor: relieve(a, N, N, 5), w: 900, h: 900, rug: .8 }; })
   };
+  // ---------- las que cuestan se piden a un obrero, que trabaja en otro núcleo: la textura se entrega ya mismo y la imagen llega un momento después
+  const CASA = PC.tex.casa = { ...HOG }, CDS = typeof document === 'undefined' ? '' : (document.currentScript?.src || '').replace(/[^/]*$/, '');
+  // lo que mide cada una en mm y qué tan áspera es
+  const HECHA = { mesa: [1500, 800, .5], mueble: [1100, 550, .5], tablones: [2000, 1080, .5], pared: [1800, 900, .5], espiga: [1240, 1240, .42], porcelanato: [1200, 1200, .22], calcareo: [800, 800, .4], cemento: [2600, 2600, .46], alfombra: [360, 360, 1], tatami: [1820, 1820, .7], lino: [150, 150, .95], boucle: [210, 210, 1], escoces: [520, 520, .95], cuero: [120, 120, .42], revoque: [520, 520, .92], estuco: [2400, 2400, .8], ladrillo: [1920, 900, .92], concreto: [2400, 2400, .82], piedra: [1300, 1300, .92], nieve: [900, 900, .8] };
+  // etapa 0: el archivo del obrero; 1: el mismo programa armado en memoria; 2: sin obrero, se hace acá
+  const OB = { etapa: typeof Worker === 'function' && typeof OffscreenCanvas === 'function' ? 0 : 2, w: [], pide: new Map(), n: 0, oyen: [], url: null, tope: (navigator.hardwareConcurrency || 4) >= 6 ? 2 : 1 };
+  const avisa = () => { if (OB.pide.size) return; for (const f of OB.oyen.splice(0)) f(); clearTimeout(OB.fin); OB.fin = setTimeout(() => { if (!OB.pide.size) { for (const w of OB.w.splice(0)) w.terminate(); } }, 15000); };
+  const vigila = () => { clearTimeout(OB.vig); if (OB.pide.size && OB.etapa < 2) OB.vig = setTimeout(() => { if (OB.pide.size) { OB.etapa = 1; falla(); } }, OB.hablo ? 15000 : 7000); }; // si el obrero no contesta más, se hace acá
+  const llega = d => { OB.hablo = 1; const p = OB.pide.get(d.id); if (!p) { d.col?.close(); d.nor?.close(); return; } OB.pide.delete(d.id); if (d.mal) aMano(p); else p.pon(d.col, d.nor, false); vigila(); avisa(); };
+  // si no hay otro núcleo que ayude, se hace como siempre
+  const aMano = p => { const q = HOG[p.n](...p.a); delete memo[Object.keys(memo).find(k => memo[k] === q)]; p.pon(q.col.image, q.nor?.image, true); };
+  const falla = async () => { if (OB.etapa > 1) return; for (const w of OB.w.splice(0)) w.terminate(); OB.etapa++; if (OB.etapa === 1) try { const [a, ...b] = await Promise.all(['obrero.js', 'texturas2.js', 'vistas.js'].map(f => fetch(CDS + f).then(r => { if (!r.ok) throw r.status; return r.text(); }))); OB.url = URL.createObjectURL(new Blob([a.replace(/importScripts\([^)]*\);?/, () => b.join('\n'))], { type: 'text/javascript' })); } catch { OB.etapa = 2; } manda(true); };
+  const obrero = () => { let w = OB.w.length >= OB.tope || OB.w.some(q => !q.debe) ? OB.w.reduce((a, b) => b.debe < a.debe ? b : a) : null; if (w) return w; w = new Worker(OB.etapa ? OB.url : CDS + 'obrero.js'); w.debe = 0; w.onmessage = e => { w.debe--; llega(e.data); }; w.onerror = e => { e.preventDefault?.(); if (OB.w.includes(w)) falla(); }; OB.w.push(w); return w; };
+  const manda = todo => { clearTimeout(OB.fin); if (OB.etapa > 1) { const f = () => { const [k, p] = OB.pide.entries().next().value || []; if (!p) return; OB.pide.delete(k); aMano(p); avisa(); if (OB.pide.size) setTimeout(f); }; if (!OB.solo) { OB.solo = 1; setTimeout(() => { OB.solo = 0; f(); }); } return; } if (OB.etapa === 1 && !OB.url) return; try { for (const [id, p] of OB.pide) if (todo || !p.va) { p.va = 1; const w = obrero(); w.debe++; w.postMessage({ id, n: p.n, a: p.a, chico: !!PC.chico }); } vigila(); } catch { falla(); } };
+  const pedir = (n, a, pon) => { OB.pide.set(++OB.n, { n, a, pon }); manda(); };
+  const tela = (g, color) => { const t = new T.Texture(); t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 8; if (color) t.colorSpace = T.SRGBColorSpace; t.userData.de = g; return t; };
+  // una vez en la placa, la copia de la memoria se suelta
+  const suelta = t => { const im = t?.image; if (!im) return; if (im.close) im.close(); else im.width = im.height = 0; t.userData.queda = 0; }, sube = (t, im, der) => { t.dispose(); t.flipY = der; t.image = im; t.needsUpdate = true; t.onUpdate = () => { t.onUpdate = null; if (!t.userData.queda) suelta(t); }; };
+  const pideG = g => { if (g.va) return; g.va = 1; g.libre = 0; pedir(g.n, g.a, (c, r, der) => { g.va = 0; if (g.col) sube(g.col, c, der); if (r && g.nor) sube(g.nor, r, der); }); };
+  // un encargo por cada imagen distinta: la primera vez se arma con f, y si la placa ya la había soltado se pide de nuevo
+  const grupo = {}, toma = (n, a, f) => { const k = n + a.join(); let g = grupo[k]; if (!g) { g = grupo[k] = { n, a, libre: 1 }; g.col = tela(g, true); f(g); } g.uso = performance.now(); if (g.libre) { if (window.sinObrero) { g.libre = 0; g.col.image = HOG[n](...a).col.image; g.col.needsUpdate = true; } else pideG(g); } return g; };
+  for (const n in HECHA) CASA[n] = (...a) => window.sinObrero ? HOG[n](...a) : toma(n, a, g => { const [w, h, rug] = HECHA[n]; Object.assign(g, { w, h, rug: n === 'ladrillo' && a[0] === 'blanco' ? .7 : rug, nor: tela(g) }); });
+  Object.assign(PC.tex, {
+    ya: HOG, encarga: toma,
+    // borra de la memoria una que se hizo en el momento y ya no hace falta
+    olvida: q => { for (const k in memo) if (memo[k] === q) delete memo[k]; for (const t of [q.col, q.nor]) suelta(t); },
+    // cuántas imágenes están por llegar, y una promesa para cuando estén todas
+    faltan: () => OB.pide.size, espera: (ms = 8000) => !OB.pide.size ? Promise.resolve() : new Promise(r => { const t = setTimeout(r, ms); OB.oyen.push(() => { clearTimeout(t); r(); }); }),
+    // un material guardado puede tener las imágenes ya sueltas: se vuelven a pedir
+    vivo: m => { for (const t of [m.map, m.normalMap]) { const g = t?.userData?.de; if (g) { g.uso = performance.now(); if (g.libre) pideG(g); } } return m; },
+    // las que ya no usa nadie dejan la placa de video; usan: las que están a la vista
+    vivas: () => Object.values(grupo).filter(g => !g.libre).length,
+    ordena: (usan, dejar = 3) => { const l = Object.values(grupo).filter(g => !g.libre && !g.va && !usan.has(g.col) && !usan.has(g.nor)).sort((a, b) => b.uso - a.uso).slice(dejar); for (const g of l) { g.col.dispose(); g.nor?.dispose(); g.libre = 1; } return l.length; },
+    // para el modo realista y la cámara del iPhone hacen falta las imágenes en memoria: se rehacen, y después se sueltan
+    trae: async l => { const G = new Set(); for (const t of l) { const g = t?.userData?.de; if (g && !(t.image?.width > 0)) G.add(g); } await Promise.all([...G].map(g => new Promise(r => pedir(g.n, g.a, (c, n, der) => { for (const [t, im] of [[g.col, c], [g.nor, n]]) if (im) { t.image = im; t.flipY = der; t.userData.queda = 1; } r(); })))); return () => { for (const g of G) for (const t of [g.col, g.nor]) suelta(t); }; }
+  });
+
   // material a partir de una de esas texturas. c: color que la tiñe; esc: agranda o achica; giro: la pone parada
   const mats = {};
-  PC.matCasa = (tex, c = '#ffffff', o = {}) => { const { rug, met = 0, ne = 1, esc = 1, cc = 0, arg, giro = 0, suelta = 0, doble = 0, clave = '' } = o, k = [tex, arg, c, rug, met, ne, esc, cc, giro, suelta, doble, clave].join('|'); if (mats[k]) return mats[k]; const t = HOG[tex](...(arg === undefined ? [] : [].concat(arg))), m = new T.MeshPhysicalMaterial({ color: c, roughness: rug ?? t.rug, metalness: met, clearcoat: cc, clearcoatRoughness: .12, side: doble ? T.DoubleSide : T.FrontSide }); m.map = t.col; m.normalMap = t.nor; m.normalScale.setScalar(ne); m.userData.fijo = true; m.userData.casa = [t.w * esc, t.h * esc, giro, suelta]; return mats[k] = PC.enganchar(m); };
+  PC.matCasa = (tex, c = '#ffffff', o = {}) => { const { rug, met = 0, ne = 1, esc = 1, cc = 0, arg, giro = 0, suelta = 0, doble = 0, clave = '' } = o, k = [tex, arg, c, rug, met, ne, esc, cc, giro, suelta, doble, clave].join('|'); if (mats[k]) return PC.tex.vivo(mats[k]); const t = CASA[tex](...(arg === undefined ? [] : [].concat(arg))), m = new T.MeshPhysicalMaterial({ color: c, roughness: rug ?? t.rug, metalness: met, clearcoat: cc, clearcoatRoughness: .12, side: doble ? T.DoubleSide : T.FrontSide }); m.map = t.col; m.normalMap = t.nor; m.normalScale.setScalar(ne); m.userData.fijo = true; m.userData.casa = [t.w * esc, t.h * esc, giro, suelta]; return mats[k] = PC.enganchar(m); };
   PC.rnd = dado;
 }

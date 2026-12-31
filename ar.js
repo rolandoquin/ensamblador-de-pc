@@ -49,9 +49,11 @@
   const mat4 = m => { const e = m.elements, f = i => '(' + [0, 1, 2, 3].map(j => +e[i * 4 + j].toFixed(9)).join(', ') + ')'; return `( ${[0, 1, 2, 3].map(f).join(', ')} )`; };
   const png = (c, t = 'image/png') => new Promise((r, n) => c.toBlob(b => b ? b.arrayBuffer().then(x => r(new Uint8Array(x))) : n(new Error('No se pudo guardar una imagen')), t, .9));
 
+  // todas las imágenes que usan los materiales de un grupo
+  PC.imagenes = g => { const l = new Set(); g.traverse(o => { for (const m of o.material ? [].concat(o.material) : []) for (const t of [m.map, m.normalMap, m.emissiveMap]) if (t) l.add(t); }); return l; };
   Object.assign(P, {
     // todo: false solo la PC; true también monitores, teclado, mouse y lo demás que está sobre la mesa
-    async usdz(todo, avisa) { this.exporta = 1; try { return await this.usdzHace(todo, avisa); } finally { this.exporta = 0; this.sucio = 4; } },
+    async usdz(todo, avisa) { this.exporta = 1; let suelta; try { await this.completa(); suelta = await PC.tex.trae?.(PC.imagenes(this.raiz)); return await this.usdzHace(todo, avisa); } finally { suelta?.(); this.exporta = 0; this.sucio = 4; } },
     async usdzHace(todo, avisa) {
       const aire = () => new Promise(r => setTimeout(r)), Cu = new Map(), pal = new Map(), tex = new Map(); this.raiz.updateMatrixWorld(true); const base = todo ? this.raiz : this.caso, inv = base.matrixWorld.clone().invert(), g0 = this.medGab, giro = new T.Matrix4(); if (!todo) giro.makeRotationY(.42).multiply(new T.Matrix4().makeTranslation(-g0[0] / 2, 0, -g0[1] / 2)); else { const z = this.mesaT; giro.makeTranslation(-(z.x0 + z.x1) / 2, 0, 0); }
       const cubo = (k, m) => { let c = Cu.get(k); if (!c) Cu.set(k, c = { m, p: [], n: [], u: [], i: [], v: new Map() }); return c; }, celda = (r, g, b, ru, me, er, eg, eb) => { const q = v => Math.round(v / 5) * 5, k = [q(r), q(g), q(b), Math.round(ru * 10), Math.round(me * 4), q(er), q(eg), q(eb)].join(); let i = pal.get(k); if (i === undefined) { if (pal.size >= LA * LA) return 0; pal.set(k, i = pal.size); } return i; }, LA = 50, SIN = LA * LA, uv = i => [Math.round(((i % LA) + .5) / LA * 1e4), Math.round((1 - (Math.floor(i / LA) + .5) / LA) * 1e4)];

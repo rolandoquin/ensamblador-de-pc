@@ -24,10 +24,10 @@ BrandingText " "
 !insertmacro MUI_UNPAGE_CONFIRM
 !insertmacro MUI_UNPAGE_INSTFILES
 !insertmacro MUI_LANGUAGE "SpanishInternational"
-VIProductVersion "1.3.0.0"
+VIProductVersion "1.4.0.0"
 VIAddVersionKey /LANG=0 "ProductName" "${NOM}"
 VIAddVersionKey /LANG=0 "FileDescription" "Instalador de ${NOM}"
-VIAddVersionKey /LANG=0 "FileVersion" "1.3.0"
+VIAddVersionKey /LANG=0 "FileVersion" "1.4.0"
 VIAddVersionKey /LANG=0 "LegalCopyright" ""
 Section
   SetOutPath "$INSTDIR"
@@ -38,10 +38,14 @@ Section
   CreateShortCut "$SMPROGRAMS\${NOM}.lnk" "$INSTDIR\Ensamblador de PC.exe"
   WriteRegStr HKCU "${CLAVE}" "DisplayName" "${NOM}"
   WriteRegStr HKCU "${CLAVE}" "DisplayIcon" "$INSTDIR\Ensamblador de PC.exe"
-  WriteRegStr HKCU "${CLAVE}" "DisplayVersion" "1.3.0"
+  WriteRegStr HKCU "${CLAVE}" "DisplayVersion" "1.4.0"
   WriteRegStr HKCU "${CLAVE}" "UninstallString" '"$INSTDIR\Desinstalar.exe"'
   WriteRegDWORD HKCU "${CLAVE}" "NoModify" 1
   WriteRegDWORD HKCU "${CLAVE}" "NoRepair" 1
+  ; en las laptops con dos placas de video, Windows usa la buena para esta app (lo mismo que elegir Alto rendimiento en Configuración, Pantalla, Gráficos). Si la persona ya eligió otra cosa, se respeta
+  ReadRegStr $0 HKCU "Software\Microsoft\DirectX\UserGpuPreferences" "$INSTDIR\Ensamblador de PC.exe"
+  StrCmp $0 "" 0 +2
+  WriteRegStr HKCU "Software\Microsoft\DirectX\UserGpuPreferences" "$INSTDIR\Ensamblador de PC.exe" "GpuPreference=2;"
 SectionEnd
 Section "Uninstall"
   Delete "$DESKTOP\${NOM}.lnk"
@@ -59,5 +63,6 @@ Section "Uninstall"
   Delete "$INSTDIR\version"
   Delete "$INSTDIR\*.exe"
   RMDir "$INSTDIR"
+  DeleteRegValue HKCU "Software\Microsoft\DirectX\UserGpuPreferences" "$INSTDIR\Ensamblador de PC.exe"
   DeleteRegKey HKCU "${CLAVE}"
 SectionEnd

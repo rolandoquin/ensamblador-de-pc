@@ -214,11 +214,13 @@
     const g = new T.Group(), f = vcache[k].f.clone(), r = vcache[k].r.clone(); r.userData.giro = 1; g.add(f, r); g.userData.compartido = true; return g;
   };
 
+  // el que arma los reflejos es uno solo para toda la página: así no se preparan de nuevo sus programas cada vez que cambia una luz
+  PC.pmrem = R => R.pmremU ||= new T.PMREMGenerator(R);
   // ---- luces de estudio (las usan la escena y las miniaturas)
   PC.estudio = (R, s, noche = 0) => {
     const e = new T.Scene(), pared = (c, i) => new T.MeshBasicMaterial({ color: new T.Color(c).multiplyScalar(i), side: T.DoubleSide }); e.add(new T.Mesh(new T.BoxGeometry(40, 24, 40), pared('#c9ccd2', .5)));
     const pl = (w, h, x, y, z, i, c = '#fff') => { const m = new T.Mesh(new T.PlaneGeometry(w, h), pared(c, i)); m.position.set(x, y, z); m.lookAt(0, 0, 0); e.add(m); };
     pl(18, 9, -3, 11.5, 6, 7.5, '#fffaf2'); pl(5, 15, -19, 3, 8, 8.5); pl(3, 14, 19, 2, 9, 5.5, '#eef4ff'); pl(16, 4, 6, 4, 19, 1.6); pl(34, 14, 0, -11.8, 4, .3, '#8b8780'); pl(1.4, 14, 12, 3, 17, 5);
-    const g = new T.PMREMGenerator(R), t = g.fromScene(e, .02).texture; g.dispose(); s.environment = t; return t;
+    const t = PC.pmrem(R).fromScene(e, .02).texture; s.environment = t; return t;
   };
 }

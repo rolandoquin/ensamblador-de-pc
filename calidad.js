@@ -9,7 +9,7 @@
     alta: { aa: 4, som: 2, luz: 1, gi: 1, bri: 1, ao: 1, ref: 0, nit: 0, det: 1, fps: 60, din: 1 }, ultra: { aa: 4, som: 3, luz: 2, gi: 1, bri: 2, ao: 2, ref: 1, nit: 0, det: 2, fps: 0, din: 0 }
   }, PR = { baja: [.8, 1], media: [1, 1.5], alta: [1.5, 2], ultra: [2, 3] }; // definición de cada nivel en pantallas comunes y en las finas
   PC.NIVEL = { baja: 'Baja', media: 'Media', alta: 'Alta', ultra: 'Ultra' };
-  PC.calidadDe = n => { const d = dpr(), q = PR[n] || PR.media, p = d < 1.5 ? q[0] : Math.min(q[1], n === 'ultra' ? Math.max(2, d) : d); return { ...(BASE[n] || BASE.media), res: Math.max(25, Math.min(200, Math.round(p / d * 20) * 5)) }; };
+  PC.calidadDe = n => { const d = dpr(), q = PR[n] || PR.media, p = d < 1.5 ? q[0] : Math.min(q[1], n === 'ultra' ? Math.max(2, d) : d); return { ...(BASE[n] || BASE.media), ...(matchMedia('(pointer:fine)').matches ? { fps: 0, ...(n === 'baja' ? { aa: 2 } : {}) } : {}), res: Math.max(25, Math.min(200, Math.round(p / d * 20) * 5)) }; };
   // qué se puede elegir suelto
   PC.GRAF = [
     ['res', 'Resolución', [[50, '50 %'], [70, '70 %'], [85, '85 %'], [100, '100 %'], [125, '125 %'], [150, '150 %'], [200, '200 %']], 'Es lo que más pesa. 100 % es la definición real de tu pantalla.'],
@@ -33,7 +33,7 @@
       const R = this.R, a = this.G; this.G = G = { ...G }; this.sinGI = !G.gi; this.modoC = modo; this.lz[1].visible = this.lz[3].visible = G.luz > 0;
       const sz = [0, 512, 1024, 1536][G.som], s = this.sol.shadow; this.sol.castShadow = !!sz; if (sz && (s.mapSize.x !== sz || !a)) { s.mapSize.set(sz, sz); s.map?.dispose(); s.map = null; s.mapPass?.dispose(); s.mapPass = null; s.radius = [0, 5, 9, 13][G.som]; s.blurSamples = [0, 9, 16, 25][G.som]; }
       for (const l of [this.lamp, this.lz[0]]) l.castShadow = G.luz > 1 && G.som > 0;
-      this.motor.ajusta({ aa: G.aa, bri: G.bri, ao: G.ao, ref: G.ref, nit: G.nit }); this.pr0 = Math.min(4, G.res / 100 * dpr()); this.nq = [0, 0]; this.techo = [0, 0]; this.quAnt = undefined; this.aplica(1); R.shadowMap.needsUpdate = true;
+      this.rel.castShadow = !!sz; this.gms = this.porDef = null; this.nGms = 0; this.div = [1, 1]; this.tan = null; this.eTan = this.uTan = 0; this.motor.ajusta({ aa: G.aa, bri: G.bri, ao: G.ao, ref: G.ref, nit: G.nit }); this.pr0 = Math.min(4, G.res / 100 * dpr()); this.nq = [0, 0]; this.techo = [0, 0]; this.quAnt = undefined; this.aplica(1); R.shadowMap.needsUpdate = true;
       if (PC.detalle !== G.det) { const era = PC.detalle; PC.detalle = G.det; PC.chico = G.det === 0; if (this.listo && era !== undefined) this.rehace(); } if (this.S) this.ambiente(this.S); this.sucio = 6;
     },
     // vuelve a armar todos los modelos con el detalle nuevo
@@ -41,10 +41,8 @@
     get nv() { return this.nq?.[this.qu ? 1 : 0] || 0; },
     aplica(qu) { this.qu = qu; const s = this.sucio, pr = Math.max(.3, this.pr0 * FACT[this.nv]); if (Math.abs(this.R.getPixelRatio() - pr) > .001) { this.R.setPixelRatio(pr); this.mide(); } this.sucio = Math.max(s, 1); }, // con 1 alcanza: así cambiar la definición no cuenta como movimiento
     nivel(n) { this.nq[this.qu ? 1 : 0] = n; if (this.qu && this.nq[0] < n) this.nq[0] = n; this.tNivel = performance.now(); this.aplica(this.qu); },
-    // cada cuánto se dibuja cuando solo se mueven las luces y los ventiladores
-    get pasoQ() { const f = this.G?.fps; return f === 30 ? 33.3 : this.fino || !f ? 16.7 : 33.3; },
     // si el equipo no llega baja la definición, y si le sobra la vuelve a subir; en automática, si ni así alcanza, baja un nivel
-    ritmo(t, quieta) {
+    ritmoV(t, quieta) {
       const dt = t - (this.tR || t), q = this.dts ||= []; this.tR = t; if (!quieta) this.tMov = t; const qu = t - (this.tMov ?? -1e9) > 260 ? 1 : 0; if (this.quAnt !== qu) { q.length = 0; this.sumaD = 0; this.quAnt = qu; if (this.qu !== qu) this.aplica(qu); return; }
       if (!this.G?.din || dt <= 0 || dt > 1500 || quieta !== !!qu) return; q.push(dt); this.sumaD = (this.sumaD || 0) + dt; if (q.length < 24 && !(this.sumaD > 1100 && q.length > 4)) return;
       const ob = 1000 / (this.G.fps || 60), pq = this.pasoQ, m = [...q].sort((a, b) => a - b)[Math.floor(q.length * .6)], lim = qu ? pq > 25 ? pq * 1.32 : pq * 1.8 : ob * 1.5, ahora = performance.now(), l = FACT.length, n = this.nv; q.length = 0; this.sumaD = 0;
@@ -54,17 +52,18 @@
     // el plano cercano se aleja con la cámara: así la profundidad tiene más precisión y las sombras de contacto no dejan rayas
     cerca() { const c = this.cam, n = Math.max(.3, Math.min(2, c.position.distanceTo(this.ctl.target) * .05)); if (Math.abs(n / c.near - 1) > .12) { c.near = n; c.updateProjectionMatrix(); } },
     nombreGPU() { try { const gl = this.R.getContext(), x = gl.getExtension('WEBGL_debug_renderer_info'); return String(x ? gl.getParameter(x.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)); } catch { return ''; } },
-    // dibuja de verdad con cada nivel y mira cuánto tarda; devuelve el más alto que entra cómodo
+    // dibuja de verdad una sola vez, en nivel alto, y con eso calcula cómo le iría en los otros: probarlos todos obligaba a preparar los materiales tres veces
     async mideEquipo(dice, tope = 10.5) {
       const gl = this.R.getContext(), px = new Uint8Array(4), gpu = this.nombreGPU(), G0 = this.G, m0 = this.modoC, r = { nivel: 'baja', ms: null, gpu, tab: {} }; if (/swiftshader|llvmpipe|softpipe|basic render|software/i.test(gpu)) return r; this.fotando = 1;
-      const t00 = performance.now(); try { for (const n of ['media', 'alta', 'ultra']) { if (performance.now() - t00 > 3800) break; dice?.(n); this.ajusta({ ...PC.calidadDe(n), det: G0.det }, m0); await this.compila(); await espera(16); const l = []; for (let i = 0; i < 9; i++) { const t0 = performance.now(); this.motor.dibuja(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); l.push(performance.now() - t0); if (i === 2 && l[2] > 90) break; } const ms = l.slice(2).sort((a, b) => a - b)[Math.floor((l.length - 2) / 2)]; r.tab[n] = ms; if (ms > tope) break; r.nivel = n; r.ms = ms; } } catch { /* sigue con lo que había */ }
+      const pesa = n => { const G = PC.calidadDe(n); return (G.res / 100 * dpr()) ** 2 * (1 + (G.aa > 2 ? .25 : 0) + G.luz * .18 + G.som * .06 + G.bri * .12 + G.ao * .28 + G.ref * .75); };
+      try { dice?.('alta'); this.ajusta({ ...PC.calidadDe('alta'), det: G0.det }, m0); await this.compila(); await PC.tex.espera?.(5000); await espera(16); const l = [], ti = performance.now(); for (let i = 0; i < 60 && (i < 8 || performance.now() - ti < 450); i++) { const t0 = performance.now(); this.motor.dibuja(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); l.push(performance.now() - t0); if (i === 3 && l[3] > 90) break; } /* la placa arranca con el reloj bajo: cuentan los últimos */ const u = l.slice(Math.min(2, l.length - 1)).slice(-24).sort((a, b) => a - b), ms = u[Math.floor(u.length * .4)], a = pesa('alta'); for (const [n, k] of [['media', 1], ['alta', 1], ['ultra', .8]]) { r.tab[n] = +(ms * (.15 + .85 * pesa(n) / a)).toFixed(2); if (r.tab[n] <= tope * k) { r.nivel = n; r.ms = r.tab[n]; } else break; } } catch { /* sigue con lo que había */ }
       this.fotando = 0; this.ajusta(G0, m0); return r;
     },
     // lo que no se ve en el espejo de la mesa
     fueraEspejo(si) { if (si) { this.ocul = []; const f = o => { if (o && o.visible) { o.visible = false; this.ocul.push(o); } }; f(this.suelo); f(this.marco); for (const p of this.P.values()) { if (p.cat === 'mesa' || p.cat === 'pad') f(p.g); if (p.charco) f(p.charco); } } else for (const o of this.ocul || []) o.visible = true; },
     // foto: con pas > 1 promedia varias pasadas, que dejan los bordes perfectos y las sombras suaves
     async foto(w, h, pas = 1) {
-      const R = this.R, W = this.caja.clientWidth, H = this.caja.clientHeight, m = this.marco, G0 = this.G, m0 = this.modoC, mx = Math.min(1, (R.capabilities.maxTextureSize || 4096) / Math.max(w, h)); w = Math.round(w * mx); h = Math.round(h * mx); this.fotando = 1; this.compu?.foto(true); const sp = this.sol.position.clone(); let fin = null;
+      await this.completa(); const R = this.R, W = this.caja.clientWidth, H = this.caja.clientHeight, m = this.marco, G0 = this.G, m0 = this.modoC, mx = Math.min(1, (R.capabilities.maxTextureSize || 4096) / Math.max(w, h)); w = Math.round(w * mx); h = Math.round(h * mx); this.fotando = 1; this.compu?.foto(true); const sp = this.sol.position.clone(); let fin = null;
       try {
         this.ajusta({ ...PC.calidadDe('ultra'), det: G0.det, aa: pas > 1 ? 0 : 4, ao: this.fino ? 2 : 1 }, m0); R.setPixelRatio(1); R.setSize(w, h, false); this.cam.aspect = w / h; this.cam.clearViewOffset(); this.cam.updateProjectionMatrix(); if (m) m.visible = false; this.motor.mide(w, h, 1); await this.compila();
         const hal = (i, b) => { let f = 1, r = 0; while (i) { f /= b; r += f * (i % b); i = Math.floor(i / b); } return r; };

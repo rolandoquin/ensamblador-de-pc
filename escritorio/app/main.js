@@ -4,7 +4,7 @@ const WEB = path.join(__dirname, 'web'), INICIO = 'app://ensamblador/index.html'
 const esWeb = u => { try { return /^https?:$/.test(new URL(u).protocol) ? new URL(u).href : null; } catch { return null; } };
 
 app.setName(NOMBRE); if (process.platform === 'win32') app.setAppUserModelId('ensamblador.de.pc');
-app.commandLine.appendSwitch('force_high_performance_gpu'); app.commandLine.appendSwitch('ignore-gpu-blocklist'); app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required'); // usa la placa de video buena en las notebooks que tienen dos
+app.commandLine.appendSwitch('force_high_performance_gpu'); app.commandLine.appendSwitch('force-high-performance-gpu'); app.commandLine.appendSwitch('ignore-gpu-blocklist'); app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required'); // usa la placa de video buena en las notebooks que tienen dos
 protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true, codeCache: true } }]);
 if (!app.requestSingleInstanceLock()) app.quit(); app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
 

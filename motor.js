@@ -25,7 +25,7 @@
     constructor(R, s, cam) {
       this.R = R; this.s = s; this.cam = cam; this.G = { aa: 4, bri: 1, ao: 0, ref: 0, nit: 0 }; this.w = this.h = 8; this.pr = 1; this.fuerza = .3;
       const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3)); g.setAttribute('uv', new T.Float32BufferAttribute([0, 0, 2, 0, 0, 2], 2)); this.tri = new T.Mesh(g); this.tri.frustumCulled = false; this.cq = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-      this.maxAA = R.capabilities.maxSamples || 4; this.camE = new T.PerspectiveCamera(); this.fuera = null; // fuera(si): esconde lo que no va en el espejo
+      this.lisa = !!R.getContext().getContextAttributes()?.antialias; { const gl = R.getContext(); this.f11 = gl.getExtension('EXT_color_buffer_float') ? { format: T.RGBFormat, internalFormat: 'R11F_G11F_B10F' } : {}; } this.maxAA = R.capabilities.maxSamples || 4; this.camE = new T.PerspectiveCamera(); this.fuera = null; // fuera(si): esconde lo que no va en el espejo
       // sombra de contacto a partir de la profundidad
       this.mAO = pase({ d: tx(null), pi: tx(new T.Matrix4()), p: tx(new T.Matrix4()), px: tx(V2()), tam: tx(V2()), r: tx(.62), k: tx(1.15) }, `uniform highp sampler2D d; uniform mat4 pi; uniform mat4 p; uniform vec2 px; uniform vec2 tam; uniform float r; uniform float k;
         vec3 pos(vec2 q){ vec2 t=clamp(floor(q*tam+.01),vec2(0.),tam-1.); vec4 a=pi*vec4(vec3((t+.5)/tam,texelFetch(d,ivec2(t),0).x)*2.-1.,1.); return a.xyz/a.w; } // siempre el centro exacto del píxel
@@ -60,17 +60,19 @@
       this.mSum = pase({ t: tx(null), k: tx(1) }, 'uniform sampler2D t; uniform float k; void main(){ gl_FragColor=texture2D(t,u)*k; }'); this.mSum.blending = T.CustomBlending; this.mSum.blendEquation = T.AddEquation; this.mSum.blendSrc = this.mSum.blendDst = T.OneFactor; this.mSum.transparent = true;
       this.mCop = pase({ t: tx(null) }, 'uniform sampler2D t; void main(){ gl_FragColor=vec4(texture2D(t,u).rgb,1.); }');
     }
+    // los efectos que se usan ahora, para prepararlos de antemano
+    pases() { const G = this.G, l = []; if (this.directo) return l; if (G.ao) l.push([this.mAO, this.O1], [this.mBor, this.O2]); if (G.bri) l.push([this.mCla, this.B[0]], [this.mBaj, this.B[1] || this.B[0]], [this.mSub, this.Bs[0] || this.B[0]]); l.push([this.mFin, null]); return l; }
     quad(m, rt) { this.tri.material = m; this.R.setRenderTarget(rt); this.R.render(this.tri, this.cq); }
     ajusta(g) { const G = this.G, n = { ...G, ...g }; n.aa = Math.min(n.aa, this.maxAA); const cam = ['aa', 'ao', 'bri', 'ref', 'nit'].some(k => n[k] !== G[k]); this.G = n; if (n.ao) { const q = n.ao > 1 ? 20 : 12; if (this.mAO.defines.MU !== q) { this.mAO.defines.MU = q; this.mAO.defines.VU = n.ao > 1 ? 7 : 5; this.mAO.needsUpdate = true; } } const D = {}; if (n.ao) D.AO = 1; if (n.bri) D.BRI = 1; if (n.nit) D.NIT = 1; if (JSON.stringify(D) !== JSON.stringify(this.mFin.defines)) { this.mFin.defines = D; this.mFin.needsUpdate = true; } if (cam) this.hace(); }
     // hay que pasar por los efectos, o se puede dibujar directo
-    get directo() { const G = this.G; return !G.bri && !G.ao && !G.nit; }
+    get directo() { const G = this.G; return !G.bri && !G.ao && !G.nit && (this.lisa || !G.aa); }
     mide(w, h, pr) { const W = Math.max(8, Math.round(w * pr)), H = Math.max(8, Math.round(h * pr)); if (W === this.w && H === this.h && this.A) return; this.w = W; this.h = H; this.hace(); }
     tira() { for (const k of ['A', 'O1', 'O2', 'F', 'S']) { this[k]?.depthTexture?.dispose(); this[k]?.dispose(); this[k] = null; } for (const q of [...this.B || [], ...this.Bs || []]) q.dispose(); this.B = []; this.Bs = []; }
     hace() {
       this.tira(); const G = this.G, w = this.w, h = this.h, o = (a, b, x = {}) => new T.WebGLRenderTarget(Math.max(2, Math.round(a)), Math.max(2, Math.round(b)), { type: HF, depthBuffer: false, ...x });
       if (!this.directo) { this.A = o(w, h, { samples: G.aa, depthBuffer: true, ...(G.ao ? { depthTexture: new T.DepthTexture(w, h, T.UnsignedIntType) } : {}) }); }
-      if (G.ao) { const k = G.ao > 1 && w * h < 2.6e6 ? 1 : 2; this.O1 = o(w / k, h / k); this.O2 = o(w / k, h / k); }
-      if (G.bri) { const n = G.bri > 1 ? 7 : 5; let a = w / 2, b = h / 2; for (let i = 0; i < n && Math.min(a, b) > 6; i++) { this.B.push(o(a, b)); a /= 2; b /= 2; } this.Bs = this.B.slice(0, -1).map(q => o(q.width, q.height)); }
+      if (G.ao) { const k = G.ao > 1 && w * h < 2.6e6 ? 1 : 2; this.O1 = o(w / k, h / k, { format: T.RGFormat }); this.O2 = o(w / k, h / k, { format: T.RGFormat }); }
+      if (G.bri) { const n = G.bri > 1 ? 7 : 5; let a = w / 2, b = h / 2; for (let i = 0; i < n && Math.min(a, b) > 6; i++) { this.B.push(o(a, b, this.f11)); a /= 2; b /= 2; } this.Bs = this.B.slice(0, -1).map(q => o(q.width, q.height, this.f11)); }
       if (G.ref) { const k = G.ref > 1 ? .75 : .5; this.F = o(Math.min(1600, w * k), Math.min(1600, h * k), { depthBuffer: true, generateMipmaps: true, minFilter: T.LinearMipmapLinearFilter }); }
     }
     // la escena vista desde abajo de la mesa, para que se refleje lo que está apoyado

@@ -29,7 +29,7 @@ Abrí la página y agregala a la pantalla de inicio. En iPhone: Safari, Comparti
 
 ## App para Windows
 
-[**Bajar el instalador**](https://github.com/rolandoquin/ensamblador-de-pc/raw/main/descargas/Instalar-Ensamblador-de-PC.exe) (versión 1.4, 111 MB, para Windows 10 y 11 de 64 bits). Abrilo y se instala sola, sin permisos de administrador. Si ya tenías una versión anterior, conserva tus armados. En esta app el monitor trae además un navegador de verdad: abre YouTube y cualquier otro sitio. En las laptops con dos placas de video usa la más potente.
+[**Bajar el instalador**](https://github.com/rolandoquin/ensamblador-de-pc/raw/main/descargas/Instalar-Ensamblador-de-PC.exe) (versión 1.5, 111 MB, para Windows 10 y 11 de 64 bits). Abrilo y se instala sola, sin permisos de administrador. Si ya tenías una versión anterior, conserva tus armados. En esta app el monitor trae además un navegador de verdad: abre YouTube y cualquier otro sitio. En las laptops con dos placas de video usa la más potente.
 
 El instalador no tiene firma digital, así que Windows puede mostrar el aviso "Windows protegió su PC". Si lo bajaste de acá, tocá "Más información" y después "Ejecutar de todas formas".
 

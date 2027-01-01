@@ -19,6 +19,8 @@ Armá tu PC en 3D, pieza por pieza, y usala en el escritorio.
 - Avisa qué no es compatible, calcula el consumo y enseña a armarla paso a paso.
 - Se puede pintar cada pieza y elegir la calidad gráfica según el equipo. En automático mide la placa de video y ajusta sola la definición y los cuadros por segundo, hasta los que muestre la pantalla (144 o más).
 - Liviana: las maderas, telas y vistas se dibujan en otro núcleo del procesador, y lo que ya no se ve deja la memoria.
+- Casi 190 muñecos y adornos que se arrastran y se personalizan: pecera con peces que nadan, tocadiscos, impresora 3D trabajando, plantas, lámparas, bicicleta y un perro que respira dormido. Con doce ideas para sumar de un toque.
+- Mantiene un ritmo parejo al girar y, si anda lenta, da un diagnóstico para copiar.
 - El monitor funciona: videos de YouTube con su link, videos propios y un juego.
 
 ## Tenerla en el celular

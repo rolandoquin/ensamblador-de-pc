@@ -7,7 +7,7 @@
   const BASE = {
     baja: { aa: 0, som: 1, luz: 0, gi: 1, bri: 0, ao: 0, ref: 0, nit: 0, det: 0, fps: 60, din: 1 }, media: { aa: 4, som: 1, luz: 0, gi: 1, bri: 1, ao: 0, ref: 0, nit: 1, det: 1, fps: 60, din: 1 },
     alta: { aa: 4, som: 2, luz: 1, gi: 1, bri: 1, ao: 1, ref: 0, nit: 0, det: 1, fps: 60, din: 1 }, ultra: { aa: 4, som: 3, luz: 2, gi: 1, bri: 2, ao: 2, ref: 1, nit: 0, det: 2, fps: 0, din: 0 }
-  }, PR = { baja: [.8, 1], media: [1, 1.5], alta: [1.5, 2], ultra: [2, 3] }; // definición de cada nivel en pantallas comunes y en las finas
+  }, PR = { baja: [.8, 1], media: [1, 1.5], alta: [1.25, 2], ultra: [2, 3] }; // definición de cada nivel en pantallas comunes y en las finas
   PC.NIVEL = { baja: 'Baja', media: 'Media', alta: 'Alta', ultra: 'Ultra' };
   PC.calidadDe = n => { const d = dpr(), q = PR[n] || PR.media, p = d < 1.5 ? q[0] : Math.min(q[1], n === 'ultra' ? Math.max(2, d) : d); return { ...(BASE[n] || BASE.media), ...(matchMedia('(pointer:fine)').matches ? { fps: 0, ...(n === 'baja' ? { aa: 2 } : {}) } : {}), res: Math.max(25, Math.min(200, Math.round(p / d * 20) * 5)) }; };
   // qué se puede elegir suelto
@@ -33,7 +33,7 @@
       const R = this.R, a = this.G; this.G = G = { ...G }; this.sinGI = !G.gi; this.modoC = modo; this.lz[1].visible = this.lz[3].visible = G.luz > 0;
       const sz = [0, 512, 1024, 1536][G.som], s = this.sol.shadow; this.sol.castShadow = !!sz; if (sz && (s.mapSize.x !== sz || !a)) { s.mapSize.set(sz, sz); s.map?.dispose(); s.map = null; s.mapPass?.dispose(); s.mapPass = null; s.radius = [0, 5, 9, 13][G.som]; s.blurSamples = [0, 9, 16, 25][G.som]; }
       for (const l of [this.lamp, this.lz[0]]) l.castShadow = G.luz > 1 && G.som > 0;
-      this.rel.castShadow = !!sz; this.gms = this.porDef = null; this.nGms = 0; this.div = [1, 1]; this.tan = null; this.eTan = this.uTan = 0; this.motor.ajusta({ aa: G.aa, bri: G.bri, ao: G.ao, ref: G.ref, nit: G.nit }); this.pr0 = Math.min(4, G.res / 100 * dpr()); this.nq = [0, 0]; this.techo = [0, 0]; this.quAnt = undefined; this.aplica(1); R.shadowMap.needsUpdate = true;
+      this.rel.castShadow = !!sz; this.gms = this.porDef = null; this.nGms = 0; this.div = [1, 1]; this.tan = this.veto = this.kPend = null; this.yaMovio = 0; this.eTan = this.uTan = 0; this.motor.ajusta({ aa: G.aa, bri: G.bri, ao: G.ao, ref: G.ref, nit: G.nit }); this.pr0 = Math.min(4, G.res / 100 * dpr()); this.nq = [0, 0]; this.techo = [0, 0]; this.quAnt = undefined; this.aplica(1); R.shadowMap.needsUpdate = true;
       if (PC.detalle !== G.det) { const era = PC.detalle; PC.detalle = G.det; PC.chico = G.det === 0; if (this.listo && era !== undefined) this.rehace(); } if (this.S) this.ambiente(this.S); this.sucio = 6;
     },
     // vuelve a armar todos los modelos con el detalle nuevo

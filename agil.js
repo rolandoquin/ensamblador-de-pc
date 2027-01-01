@@ -44,7 +44,7 @@
 
     // ---------- cuánto tarda la placa en cada cuadro
     get reloj() { if (this.rl !== undefined) return this.rl; const gl = this.R.getContext(), x = gl.getExtension('EXT_disjoint_timer_query_webgl2'); return this.rl = x ? { gl, x, l: [], libres: [] } : null; },
-    marcaIni() { const r = this.reloj; if (!r || r.l.length > 5 || (this.nMed = (this.nMed || 0) + 1) & 1) return null; const q = r.libres.pop() || r.gl.createQuery(); try { r.gl.beginQuery(r.x.TIME_ELAPSED_EXT, q); } catch { return null; } return q; },
+    marcaIni() { const r = this.reloj; if (!r || r.l.length > 3 || (this.nMed = (this.nMed || 0) + 1) % (this.nGms > 24 ? 6 : 2)) return null; const q = r.libres.pop() || r.gl.createQuery(); try { r.gl.beginQuery(r.x.TIME_ELAPSED_EXT, q); } catch { return null; } return q; },
     marcaFin(q) { const r = this.reloj; r.gl.endQuery(r.x.TIME_ELAPSED_EXT); r.l.push({ q, qu: this.qu ? 1 : 0, nv: this.nv, pr: this.R.getPixelRatio() }); },
     leeMarcas() {
       const r = this.reloj; if (!r) return; const gl = r.gl, mal = r.l.length && gl.getParameter(r.x.GPU_DISJOINT_EXT); while (r.l.length) { const c = r.l[0]; if (!mal && !gl.getQueryParameter(c.q, gl.QUERY_RESULT_AVAILABLE)) break; r.l.shift(); if (!mal && c.pr === this.R.getPixelRatio()) { const v = gl.getQueryParameter(c.q, gl.QUERY_RESULT) / 1e6; if (v > 0 && v < 2000) this.anota(c.qu, c.nv, v); } r.libres.push(c.q); }
@@ -68,23 +68,36 @@
     elige(qu, ms, n0) {
       const h = this.hz?.ms || 16.7, f = this.topeF, piso = qu ? this.pasoQ : Math.max(h, f ? 1000 / f : 0), cpu = Math.min(14, this.costo || 0), b = Math.max(1, Math.floor(piso / h + .12)), tope = Math.max(b, Math.floor(34 / h)), L = this.porDef?.[qu] || [], din = this.G.din, n1 = this.div?.[qu] || 1; let me = null;
       for (let n = b; n <= tope; n++) for (let k = din ? 0 : n0; k < (din ? FACT.length : n0 + 1); k++) {
-        const cu = n * h, ya = n === n1 && k === n0, p = k === n0 ? ms : L[k] && L[n0] ? ms * L[k] / L[n0] : PESA(ms, n0, k); if (Math.max(p, cpu) > cu * (ya ? .94 : .87)) continue;
+        const cu = n * h, ya = n === n1 && k === n0, p = k === n0 ? ms : L[k] && L[n0] ? ms * L[k] / L[n0] : PESA(ms, n0, k); if (n < (qu ? 1 : this.minimo(b)) || Math.max(p, cpu) > Math.min(cu * .88, cu - 1.5) * (ya ? 1.07 : 1)) continue;
         const v = (qu ? (b * h / cu) ** .35 * FACT[k] : (h / cu) ** .35 * FACT[k] ** .8 * (cu > 17.5 ? .6 : 1)) * (ya ? 1.07 : 1); if (!me || v > me.v) me = { n, k, v };
       }
       return me || { n: din ? qu ? b : Math.max(b, Math.min(tope, Math.ceil(17 / h))) : tope, k: din ? FACT.length - 1 : n0, poco: 1 };
     },
-    // sin el dato de la placa se guía por los cuadros que llegan (ritmoV)
+    // cómo fue el último giro: cuadros por segundo y cuántos llegaron tarde. Sale en el panel Gráficos
+    anotaGiro(dt, quieta) { const m = this.mv ||= { n: 0, s: 0, l: [] }; if (!quieta && dt > 0 && dt < 400) { m.n++; m.s += dt; if (m.l.length < 2000) m.l.push(dt); return; } if (!quieta || m.n < 1) return; if (m.n > 40) { const l = m.l.sort((x, y) => x - y), me = l[l.length >> 1]; this.giro = { fps: Math.round(m.n / m.s * 1000), tarde: Math.round(l.filter(x => x > me * 1.45).length / l.length * 100), peor: Math.round(l[Math.floor(l.length * .99)]) }; } this.mv = null; },
+    // si hace poco se saltearon cuadros con un ritmo, por un rato no se lo vuelve a usar
+    minimo(b) { const v = this.veto; return v && performance.now() < v.t ? Math.max(b, v.n) : b; },
+    // mira los cuadros que llegan de verdad mientras se mueve: si se saltea más de uno de cada nueve, baja a un ritmo que queda parejo
+    vigila(dt) {
+      const D = this.div, h = this.hz?.ms || 16.7, l = this.dv ||= []; if (dt <= 0 || dt > 300) return; l.push(dt); if (l.length < 36) return; const mal = l.filter(x => x > D[0] * h * 1.45).length; l.length = 0;
+      if (mal > 4 && (D[0] + 1) * h < 35) { D[0]++; this.tan = null; this.eVeto = Math.min(600000, (this.eVeto || 20000) * 2); this.veto = { n: D[0], t: performance.now() + this.eVeto }; this.tNivel = performance.now(); }
+    },
+    // la definición es la misma quieta y en movimiento, y no se cambia mientras la persona gira: rehacer las imágenes en ese momento se siente como un tirón.
+    // Sin el dato de la placa se guía por los cuadros que llegan (ritmoV)
     ritmo(t, quieta) {
-      this.leeMarcas(); const D = this.div ||= [1, 1]; if (!this.reloj || !(this.nGms > 12)) { this.ritmoN(t, quieta); return this.ritmoV(t, quieta); }
-      const dt = t - (this.tR || t), ahora = performance.now(), g = this.gms; this.tR = t; if (!quieta) this.tMov = t; const qu = t - (this.tMov ?? -1e9) > 260 ? 1 : 0;
-      if (this.qu !== qu) { this.iniMov = ahora; if (this.tan) { D[0] = this.tan.n; this.tan = null; } const o = 1 - qu, n0 = this.nq[qu]; if (!g[qu] && g[o]) g[qu] = PESA(g[o], this.nq[o], n0); if (g[qu]) { const m = this.elige(qu, g[qu], n0); g[qu] = PESA(g[qu], n0, m.k); this.nq[qu] = m.k; D[qu] = m.n; } this.tNivel = ahora; this.aplica(qu); return; }
-      if (quieta !== !!qu || dt > 1500 || !g[qu] || ahora - (this.tNivel || 0) < (this.urge ? 260 : 700)) return; const n0 = this.nv, m = this.elige(qu, g[qu], n0);
-      if (m.poco && this.G.din && n0 >= FACT.length - 1 && g[qu] > 26 && this.modoC === 'auto' && !this.arrastra) { this.tNivel = ahora; this.gms = this.porDef = null; this.nGms = 0; this.av.lento?.(); return; }
+      this.anotaGiro(t - (this.tR || t), quieta); this.leeMarcas(); const D = this.div ||= [1, 1]; if (!this.reloj || !(this.nGms > 12)) { this.ritmoN(t, quieta); return this.ritmoV(t, quieta); }
+      const dt = t - (this.tR || t), ahora = performance.now(), g = this.gms, k0 = this.nq[0]; this.tR = t; if (!quieta) this.tMov = t; const qu = t - (this.tMov ?? -1e9) > 260 ? 1 : 0, pon = k => { for (const q of [0, 1]) if (g[q]) g[q] = PESA(g[q], k0, k); this.nq = [k, k]; this.kPend = null; this.tNivel = ahora; this.aplica(qu); };
+      if (this.qu !== qu) { this.qu = qu; this.iniMov = ahora; this.dv = null; if (this.tan) { D[0] = this.tan.n; this.tan = null; } if (!qu && !this.yaMovio) { this.yaMovio = 1; const din = this.G.din; this.G.din = 0; D[0] = this.elige(0, Math.min(g[1] || 99, this.pleno || 99) || 5, k0).n; this.G.din = din; } return; } // la primera vez arranca con lo que dio la prueba del equipo, hecha a toda máquina
+      if (!qu && !this.tan && ahora - this.iniMov > 600) this.vigila(dt); if (quieta !== !!qu || dt > 1500 || !g[qu]) return;
+      if (qu && this.kPend != null && ahora - this.iniMov > 700) return pon(this.kPend);
+      if (ahora - (this.tNivel || 0) < 600 || ahora - (this.iniMov || 0) < 650) return; const h = this.hz?.ms || 16.7, m = this.elige(qu, g[qu], k0);
+      if (qu) { const q = this.G.din, f = Math.ceil(g[1] * 1.14 / h); D[1] = Math.max(1, Math.min(Math.floor(40 / h) || 1, Math.max(Math.floor(this.pasoQ / h + .12), f))); void q; return; }
+      if (m.poco && this.G.din && k0 >= FACT.length - 1 && g[0] > 26 && this.modoC === 'auto' && !this.arrastra) { this.tNivel = ahora; this.gms = this.porDef = null; this.nGms = 0; this.av.lento?.(); return; }
       // con poco trabajo la placa baja su velocidad y parece más lenta de lo que es: cada tanto prueba un paso más rápido y mira si llega. Si no llega, espera el doble para volver a probar
-      const h = this.hz?.ms || 16.7, X = this.tan; if (X) { if (qu) this.tan = null; else if (ahora - X.t < 650) return; else { this.tan = null; this.uTan = ahora; if (g[0] > D[0] * h * .94) { D[0] = X.n; this.eTan = Math.min(240000, (this.eTan || 6000) * 2); this.tNivel = ahora; return; } this.eTan = 0; } }
-      else if (!qu && D[0] > Math.max(1, Math.floor((this.topeF ? 1000 / this.topeF : h) / h + .12)) && ahora - (this.iniMov || ahora) > 900 && ahora - (this.uTan || -1e9) > (this.eTan || 0) && g[0] < (D[0] - 1) * h * 2.2 && (this.costo || 0) < (D[0] - 1) * h * .8) { this.tan = { t: ahora, n: D[0] }; D[0]--; return; }
-      this.urge = m.k > n0; if (m.k < n0 && ahora - (this.tNivel || 0) < (qu ? 2500 : 1600)) return; D[qu] = m.n; if (m.k === n0) return;
-      g[qu] = PESA(g[qu], n0, m.k); this.nq[qu] = m.k; this.tNivel = ahora; this.aplica(qu);
+      const X = this.tan, piso = Math.max(1, Math.floor((this.topeF ? 1000 / this.topeF : h) / h + .12)); if (X) { if (ahora - X.t < 650) return; this.tan = null; this.uTan = ahora; if (g[0] > Math.min(D[0] * h * .94, D[0] * h - 1)) { D[0] = X.n; this.eTan = Math.min(240000, (this.eTan || 6000) * 2); this.tNivel = ahora; return; } this.eTan = 0; }
+      else if (D[0] > this.minimo(piso) && ahora - this.iniMov > 900 && ahora - (this.uTan || -1e9) > (this.eTan || 0) && g[0] < (D[0] - 1) * h * 2.2 && (this.costo || 0) < (D[0] - 1) * h * .8) { this.tan = { t: ahora, n: D[0] }; D[0]--; return; }
+      if (m.k > k0 && (m.poco || g[0] > 34)) return pon(m.k); // no llega de ninguna manera: ahí sí conviene bajar ya
+      this.kPend = this.G.din && m.k !== k0 ? m.k : null; if (m.k === k0) D[0] = m.n;
     },
     // navegador que no dice cuánto tarda la placa: si con todos los refrescos se saltea cuadros, baja a la mitad, que queda parejo. Cada tanto prueba si ya puede más
     ritmoN(t, quieta) {
